@@ -1,0 +1,39 @@
+linear model:
+rmse of linear model on training set = 69721.33020890997
+cross validated rmse of linear model on training set :                   0
+count     10.000000
+mean   70193.747800
+std     2744.350033
+min    67249.515930
+25%    68139.967588
+50%    69282.517451
+75%    71768.601523
+max    76217.064901
+mae/median of linear model on training set = 28.82083714043915 %
+
+decision tree model:
+rmse of decision tree model on training set = 0.0
+cross validated rmse of decision tree model on training set :                   0
+count     10.000000
+mean   66944.696008
+std     1986.647747
+min    64539.951885
+25%    65001.562980
+50%    67378.901166
+75%    68208.459117
+max    70472.675242
+mae/median of decision tree model on training set = 0.0 %
+
+best model (random forest):
+('preprocessing__pip_geography__clustersimilarity__n_clusters': 13, 'random_forest__max_features': 5)
+rmse of random forest model on training set = 17598.2620467767
+cross validated rmse of random forest model on training set :                   0
+count     10.000000
+mean   47279.035104
+std     1657.584036
+min    44783.133871
+25%    46633.305550
+50%    46874.422897
+75%    47902.556689
+max    50103.694158
+mae/median of random forest model on training set = 6.2650345250723385 %
