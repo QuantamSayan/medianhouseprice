@@ -1,0 +1,4 @@
+root mean squared error on test set : 46755.74769111545
+mean absolut error on test set : 30089.735220445735
+mean absolute error/median of test set : 16.647156415184362 %
+r2_score on test set : 0.8392312166775242
