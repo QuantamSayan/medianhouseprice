@@ -1,52 +1,149 @@
-# California Housing Data Analysis
+![Python](https://img.shields.io/badge/python-3.x-blue)
+![scikit--learn](https://img.shields.io/badge/scikit--learn-ML-orange)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## Overview
+# California Housing Price Prediction
 
-This project automates the retrieval, extraction, and exploratory data analysis of the California Housing dataset.
+Predicting median house values across California districts using 1990 U.S. Census data, built with a full scikit-learn pipeline (EDA → feature engineering → model selection → evaluation).
 
-## Dependencies
+##  Overview
 
-The script relies on the following standard Python libraries and data science packages:
+This project walks through an end-to-end regression workflow to predict `median_house_value` for California housing districts. It covers exploratory data analysis, custom feature engineering (including a geography-aware similarity transformer), a comparison of multiple regression models, and hyperparameter tuning, evaluated on a held-out test set.
 
-* pandas
+##  Dataset
 
+`housing.csv` contains 20,640 records, each representing a California district (block group) from the 1990 census.
 
-* numpy
+| Column | Description |
+|---|---|
+| `longitude` / `latitude` | Geographic coordinates of the district |
+| `housing_median_age` | Median age of houses in the district |
+| `total_rooms` / `total_bedrooms` | Total rooms / bedrooms in the district |
+| `population` | Total population in the district |
+| `households` | Total households in the district |
+| `median_income` | Median household income (tens of thousands of USD) |
+| `median_house_value` | **Target** — median house value (USD) |
+| `ocean_proximity` | Categorical — district's proximity to the ocean |
 
+> `total_bedrooms` has ~207 missing values, handled via median imputation inside the pipeline.
 
-* matplotlib.pyplot
+## ️ Project Structure
 
+```
+.
+├── README.md
+├── workspace.ipynb           # Main analysis & modeling notebook
+├── input_files   
+|   └── housing.csv           # Raw dataset
+└── output_files          
+    ├── modles                # Trained Models are stored here 
+    ├── Model Evaluation.txt  # Model comparison, CV scores & tuned hyperparameters
+    └── output_csv.csv        # Predictions on test set
+```
 
-* seaborn
+##  Methodology
 
+**1. Exploratory Data Analysis**
+- Distribution analysis via histograms; identified right-skew and capped values in `median_income`, `housing_median_age`, and `median_house_value`
+- Correlation analysis against the target — `median_income` is the strongest predictor
+- Pairplot to check multicollinearity among `total_rooms`, `total_bedrooms`, `population`, `households`
+- Geographic scatter plot to visualize price and density clustering
 
-* pathlib, tarfile, and urllib.request
+**2. Train/Test Split**
+- Stratified 80/20 split to preserve the distribution of key subgroups between train and test sets
 
+**3. Feature Engineering**
+- Ratio features: `rooms_per_household`, `bedrooms_per_household`, `population_per_household`
+- Custom `ClusterSimilarity` transformer — computes RBF-kernel similarity between each district and K-Means cluster centers on `latitude`/`longitude` to capture geographic effects
+- Square-root transform applied to right-skewed numeric features
+- One-hot encoding for `ocean_proximity`
+- All steps combined into a single `ColumnTransformer` + `Pipeline`
 
+**4. Model Selection**
 
-## Project Workflow
+Compared using cross-validated RMSE:
+- Linear Regression *(baseline)*
+- Decision Tree Regressor
+- Random Forest Regressor ✅ *(selected)*
 
-1. **Data Acquisition**: The script programmatically fetches a compressed housing dataset (`housing.tgz`) from a remote repository, creates a local `input_files` directory if it does not exist, and extracts the contents to yield `housing.csv`.
+**5. Hyperparameter Tuning**
+- `RandomizedSearchCV` over Random Forest hyperparameters and the number of geographic clusters
 
+ **6. Evaluation**
+- Models compared via 10-fold cross-validated RMSE; Random Forest selected and tuned
+- Final model evaluated once on the held-out test set
+##  Results
+ 
+### Model Comparison (10-fold Cross-Validated RMSE, training set)
+ 
+| Model | CV RMSE (mean) | CV RMSE (std) | Training RMSE | MAE / Median |
+|---|---|---|---|---|
+| Linear Regression | 70,194 | 2,744 | 69,721 | 28.82% |
+| Decision Tree | 66,945 | 1,987 | 0 *(overfit)* | 0% *(overfit)* |
+| **Random Forest (tuned)** ✅ | **47,279** | **1,658** | 17,598 | 6.27% |
+ 
+### Selected Model: Random Forest
+ 
+Best hyperparameters found via `RandomizedSearchCV`:
+ 
+| Hyperparameter | Value |
+|---|---|
+| `n_clusters` (geographic similarity) | 13 |
+| `max_features` | 5 |
+ 
+ 
+### Final Test-Set Performance
+ 
+Evaluated once, after model selection and tuning were complete, on the held-out test set:
+ 
+| Metric | Value |
+|---|---|
+| RMSE | 42,463 |
+| MAE | 26,564 |
+| MAE / Median house value | 14.70% |
+| R² | 0.867 |
+##  Tech Stack
 
-2. **Data Inspection**: The CSV is loaded into a Pandas DataFrame, where the initial rows are previewed to verify features such as geographical coordinates, room counts, and median income.
+- Python 3
+- pandas, NumPy
+- scikit-learn
+- Matplotlib, Seaborn
+- Jupyter Notebook
 
+##  Installation
 
-3. **Structural Analysis**: An evaluation of the dataset's structure confirms a total of 20,640 entries across 10 columns. It also identifies exactly 207 missing values within the `total_bedrooms` column.
+```bash
+git clone https://github.com/<your-username>/<repo-name>.git
+cd <repo-name>
+pip install -r requirements.txt
+```
 
+Minimum dependencies:
+```
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+jupyter
+```
 
-4. **Feature Categorization**: The features are systematically separated into categorical columns (`ocean_proximity`), numerical columns, and the target label (`median_house_value`).
+##  Usage
 
+```bash
+jupyter notebook workspace.ipynb
+```
 
-5. **Visualization**: Histograms utilizing 50 bins are generated for all numerical variables to assess data distribution and scaling.
+Run all cells in order. The notebook loads `housing.csv`, runs the full preprocessing and modeling pipeline, and prints evaluation metrics at the end.
 
+##  Future Improvements
 
+- Handle capped/censored values in `median_house_value` and `housing_median_age`
+- Expand the hyperparameter search space
+- Try gradient boosting models (XGBoost / LightGBM)
+- Add feature-importance analysis (e.g. SHAP)
+- Package preprocessing and modeling into a reusable script/module
 
-## Key Observations and Recommended Preprocessing
+## Acknowledgments
 
-The exploratory analysis generated the following insights regarding necessary data transformations:
-
-* **Value Capping**: `median_income` is scaled down by $10,000 and capped at a value of 15. Similarly, `housing_median_age` is capped at 50 years, and `median_house_value` is capped at 500,000. Removing these capped values is recommended before training predictive models.
-
-
-* **Distribution Skewness**: Several features, specifically `total_rooms`, `total_bedrooms`, `population`, `households`, and `median_income`, exhibit heavy right-skewness. Applying a log transformation to these variables is advised to normalize the distributions.
+- Dataset originally derived from the 1990 U.S. Census, popularized by Aurélien Géron's *Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow*.

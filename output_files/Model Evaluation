@@ -37,3 +37,10 @@ min    44783.133871
 75%    47902.556689
 max    50103.694158
 mae/median of random forest model on training set = 6.2650345250723385 %
+
+
+Evaluation of best model on test-set:
+rmse on test set : 42463.24529862711
+mae on test set : 26563.755002422484
+mae/median of test set : 14.696406640344389 %
+r2_score on test set : 0.8673955564714575
