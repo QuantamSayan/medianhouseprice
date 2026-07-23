@@ -1,6 +1,5 @@
 ![Python](https://img.shields.io/badge/python-3.x-blue)
 ![scikit--learn](https://img.shields.io/badge/scikit--learn-ML-orange)
-![License](https://img.shields.io/badge/license-MIT-green)
 
 # California Housing Price Prediction
 
